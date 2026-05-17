@@ -1,51 +1,41 @@
 {
-  "_esm-DBRHEHdf.js": {
-    "file": "assets/esm-DBRHEHdf.js",
-    "name": "esm"
-  },
-  "resources/css/app-lite.css": {
-    "file": "assets/app-lite-DKllzcQj.css",
-    "name": "app-lite",
-    "names": [
-      "app-lite.css"
-    ],
-    "src": "resources/css/app-lite.css",
-    "isEntry": true
-  },
-  "resources/css/app.css": {
-    "file": "assets/app-5hZQmI-t.css",
-    "name": "app",
-    "names": [
-      "app.css"
-    ],
-    "src": "resources/css/app.css",
-    "isEntry": true
-  },
-  "resources/css/font.css": {
-    "file": "assets/font-c5TxaJpl.css",
-    "name": "font",
-    "names": [
-      "font.css"
-    ],
-    "src": "resources/css/font.css",
-    "isEntry": true
-  },
-  "resources/js/app.js": {
-    "file": "assets/app-D-MxLwa5.js",
-    "name": "app",
-    "src": "resources/js/app.js",
-    "isEntry": true,
-    "imports": [
-      "_esm-DBRHEHdf.js"
-    ]
-  },
-  "resources/js/kao-logic.js": {
-    "file": "assets/kao-logic-6mJHDR7c.js",
-    "name": "kao-logic",
-    "src": "resources/js/kao-logic.js",
-    "isEntry": true,
-    "imports": [
-      "_esm-DBRHEHdf.js"
-    ]
-  }
+    "_esm-DBRHEHdf.js": {
+        "file": "assets/esm-DBRHEHdf.js",
+        "name": "esm"
+    },
+    "resources/css/app-lite.css": {
+        "file": "assets/app-lite-DKllzcQj.css",
+        "name": "app-lite",
+        "names": ["app-lite.css"],
+        "src": "resources/css/app-lite.css",
+        "isEntry": true
+    },
+    "resources/css/app.css": {
+        "file": "assets/app-5hZQmI-t.css",
+        "name": "app",
+        "names": ["app.css"],
+        "src": "resources/css/app.css",
+        "isEntry": true
+    },
+    "resources/css/font.css": {
+        "file": "assets/font-c5TxaJpl.css",
+        "name": "font",
+        "names": ["font.css"],
+        "src": "resources/css/font.css",
+        "isEntry": true
+    },
+    "resources/js/app.js": {
+        "file": "assets/app-D-MxLwa5.js",
+        "name": "app",
+        "src": "resources/js/app.js",
+        "isEntry": true,
+        "imports": ["_esm-DBRHEHdf.js"]
+    },
+    "resources/js/kao-logic.js": {
+        "file": "assets/kao-logic-6mJHDR7c.js",
+        "name": "kao-logic",
+        "src": "resources/js/kao-logic.js",
+        "isEntry": true,
+        "imports": ["_esm-DBRHEHdf.js"]
+    }
 }
