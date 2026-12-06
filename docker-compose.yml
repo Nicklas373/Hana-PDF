@@ -1,6 +1,6 @@
 services:
     hana-app-pdf:
-        image: nicklas373/hana-app-pdf-sit:2.0
+        image: nicklas373/hana-app-pdf-sit:2.1
         container_name: "hana-app-pdf"
         cpus: 2.0
         mem_limit: 512M
@@ -18,7 +18,7 @@ services:
         depends_on:
             - hana-api-services
     hana-api-services:
-        image: nicklas373/hana-api-services-sit:2.4
+        image: nicklas373/hana-api-services-sit:2.5
         container_name: "hana-api-services"
         cpus: 2.0
         mem_limit: 512M

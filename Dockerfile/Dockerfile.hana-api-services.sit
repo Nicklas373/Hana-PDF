@@ -1,9 +1,9 @@
-# Use php:8.5.12-fpm-trixie as base image
-FROM php:8.5.12-fpm-trixie
+# Use php:8.2-fpm-trixie as base image
+FROM php:8.2-fpm-trixie
 
 # Configure image maintainer
 LABEL maintainer="Nicklas373 <herlambangdicky5@gmail.com>"
-LABEL version="2.4"
+LABEL version="2.5"
 LABEL description="Docker container for https://gw.hana-ci.com"
 
 # Configure work directory
