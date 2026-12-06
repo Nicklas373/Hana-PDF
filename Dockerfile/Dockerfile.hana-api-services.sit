@@ -1,5 +1,5 @@
-# Use php:8.2-fpm-trixie as base image
-FROM php:8.2-fpm-trixie
+# Use php:8.5-fpm-trixie as base image
+FROM php:8.5-fpm-trixie
 
 # Configure image maintainer
 LABEL maintainer="Nicklas373 <herlambangdicky5@gmail.com>"
