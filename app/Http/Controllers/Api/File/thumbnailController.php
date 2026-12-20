@@ -106,7 +106,7 @@ class thumbnailController extends Controller
                             );
                         }
                     }
-                } catch (Exception $e) {
+                } catch (\Exception $e) {
                     return $this->returnFileMessage(
                         400,
                         'Failed to generate thumbnail !',
