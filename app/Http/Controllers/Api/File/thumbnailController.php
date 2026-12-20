@@ -52,8 +52,8 @@ class thumbnailController extends Controller
                 if (Storage::disk('local')->exists($pdfUpload_Location.'/'.$newFormattedFilename.'.'.$pdfRealExtension)) {
                     Storage::disk('local')->delete($pdfUpload_Location.'/'.$newFormattedFilename.'.'.$pdfRealExtension);
                 }
-                Storage::disk('local')->put($pdfUpload_Location.'/'.$newFormattedFilename.'.'.$pdfRealExtension, $minioUpload);
-                $newFilePath = Storage::disk('local')->path($pdfUpload_Location.'/'.$newFormattedFilename.'.'.$pdfRealExtension);
+                Storage::disk('local')->put($pdfPool_Location.'/'.$newFormattedFilename.'.'.$pdfRealExtension, $minioUpload);
+                $newFilePath = Storage::disk('local')->path($pdfPool_Location.'/'.$newFormattedFilename.'.'.$pdfRealExtension);
                 $thumbnailFilePath =  Storage::disk('local')->path($pdfThumbnail_Location.'/'.$pdfRealName.'.png');
                 try {
                     ini_set("pcre.backtrack_limit", "5000000");
@@ -106,7 +106,7 @@ class thumbnailController extends Controller
                             );
                         }
                     }
-                } catch (Exception $e) {
+                } catch (\Exception $e) {
                     return $this->returnFileMessage(
                         400,
                         'Failed to generate thumbnail !',
