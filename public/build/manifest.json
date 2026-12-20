@@ -1,46 +1,58 @@
 {
-    "_esm-CTwsySRa.js": {
-        "file": "assets/esm-CTwsySRa.js",
-        "name": "esm"
-    },
-    "node_modules/pdfjs-dist/build/pdf.worker.min.mjs": {
-        "file": "assets/pdf.worker.min-CIqJB0yW.mjs",
-        "src": "node_modules/pdfjs-dist/build/pdf.worker.min.mjs"
-    },
-    "resources/css/app-lite.css": {
-        "file": "assets/app-lite-DKllzcQj.css",
-        "name": "app-lite",
-        "names": ["app-lite.css"],
-        "src": "resources/css/app-lite.css",
-        "isEntry": true
-    },
-    "resources/css/app.css": {
-        "file": "assets/app-5hZQmI-t.css",
-        "name": "app",
-        "names": ["app.css"],
-        "src": "resources/css/app.css",
-        "isEntry": true
-    },
-    "resources/css/font.css": {
-        "file": "assets/font-c5TxaJpl.css",
-        "name": "font",
-        "names": ["font.css"],
-        "src": "resources/css/font.css",
-        "isEntry": true
-    },
-    "resources/js/app.js": {
-        "file": "assets/app-U-qqluAi.js",
-        "name": "app",
-        "src": "resources/js/app.js",
-        "isEntry": true,
-        "imports": ["_esm-CTwsySRa.js"]
-    },
-    "resources/js/kao-logic.js": {
-        "file": "assets/kao-logic-C0woCi7O.js",
-        "name": "kao-logic",
-        "src": "resources/js/kao-logic.js",
-        "isEntry": true,
-        "imports": ["_esm-CTwsySRa.js"],
-        "assets": ["assets/pdf.worker.min-CIqJB0yW.mjs"]
-    }
+  "_esm-CTwsySRa.js": {
+    "file": "assets/esm-CTwsySRa.js",
+    "name": "esm"
+  },
+  "node_modules/pdfjs-dist/build/pdf.worker.min.mjs": {
+    "file": "assets/pdf.worker.min-CIqJB0yW.mjs",
+    "src": "node_modules/pdfjs-dist/build/pdf.worker.min.mjs"
+  },
+  "resources/css/app-lite.css": {
+    "file": "assets/app-lite-DKllzcQj.css",
+    "name": "app-lite",
+    "names": [
+      "app-lite.css"
+    ],
+    "src": "resources/css/app-lite.css",
+    "isEntry": true
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-5hZQmI-t.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/css/font.css": {
+    "file": "assets/font-c5TxaJpl.css",
+    "name": "font",
+    "names": [
+      "font.css"
+    ],
+    "src": "resources/css/font.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-U-qqluAi.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_esm-CTwsySRa.js"
+    ]
+  },
+  "resources/js/kao-logic.js": {
+    "file": "assets/kao-logic-C0woCi7O.js",
+    "name": "kao-logic",
+    "src": "resources/js/kao-logic.js",
+    "isEntry": true,
+    "imports": [
+      "_esm-CTwsySRa.js"
+    ],
+    "assets": [
+      "assets/pdf.worker.min-CIqJB0yW.mjs"
+    ]
+  }
 }
