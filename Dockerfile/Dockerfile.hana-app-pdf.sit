@@ -3,7 +3,7 @@ FROM php:8.5-fpm-trixie
 
 # Configure image maintainer
 LABEL maintainer="Nicklas373 <herlambangdicky5@gmail.com>"
-LABEL version="2.2"
+LABEL version="2.3"
 LABEL description="Docker application image for HANA PDF Apps"
 
 # Configure work directory
@@ -16,6 +16,7 @@ ENV TZ="Asia/Jakarta"
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         tzdata \
+        cron \
         curl \
         unzip \
         git \
@@ -32,7 +33,7 @@ RUN docker-php-ext-install -j"$(nproc)" pdo_pgsql
 
 # Clone App Services
 RUN git clone \
-    --branch dev/fe/master-live \
+    --branch fe/master \
     --single-branch \
     https://github.com/Nicklas373/Hana-PDF \
     hanaci-pdf
@@ -59,35 +60,44 @@ RUN cd hanaci-pdf && \
 RUN cd hanaci-pdf && \
     chmod -R o+w storage/
 
-# Configure Laravel Env
-RUN cd hanaci-pdf && echo "VITE_ADOBE_CLIENT_ID=xxxx" >> .env
-RUN cd hanaci-pdf && echo "" >> .env
-RUN cd hanaci-pdf && sed -i 's/APP_NAME=Laravel/APP_NAME="HANA PDF"/' .env
-RUN cd hanaci-pdf && sed -i "s#APP_URL=http://localhost#APP_URL=http://sit.pdf.hana-ci.com#" .env
-RUN cd hanaci-pdf && sed -i "s/DB_CONNECTION=mysql/DB_CONNECTION=pgsql/" .env
-RUN cd hanaci-pdf && sed -i "s/DB_HOST=127.0.0.1/DB_HOST=hana-db-services/" .env
-RUN cd hanaci-pdf && sed -i "s/DB_PORT=3306/DB_PORT=5432/" .env
-RUN cd hanaci-pdf && sed -i "s/DB_DATABASE=laravel/DB_DATABASE=postgres/" .env
-RUN cd hanaci-pdf && sed -i "s/DB_USERNAME=root/DB_USERNAME=$DB_USERNAME/" .env
-RUN cd hanaci-pdf && sed -i "s/DB_PASSWORD=/DB_PASSWORD=$DB_PASSWORD/" .env
-RUN cd hanaci-pdf && echo "TELEGRAM_BOT_ID=xxxx" >> .env
-RUN cd hanaci-pdf && echo "TELEGRAM_CHAT_ID=xxxx" >> .env
+# Configure Laravel environment
+RUN cd hanaci-pdf && \
+    sed -i \
+        -e 's/APP_NAME=Laravel/APP_NAME="HANA PDF"/' \
+        -e 's/APP_ENV=local/APP_ENV=local/' \
+        -e 's/APP_DEBUG=true/APP_DEBUG=true/' \
+        -e 's#APP_URL=http://localhost#APP_URL=https://pdf.hana-ci.com#' \
+        -e 's/DB_CONNECTION=mysql/DB_CONNECTION=pgsql/' \
+        -e 's/DB_HOST=127.0.0.1/DB_HOST=hana-db-services/' \
+        -e 's/DB_PORT=3306/DB_PORT=5432/' \
+        -e 's/DB_DATABASE=laravel/DB_DATABASE=hanaci_pdf/' \
+        -e 's/DB_USERNAME=root/DB_USERNAME=xxxx/' \
+        -e 's/DB_PASSWORD=/DB_PASSWORD=xxxx/' \
+        .env
 
-# Configure nginx instances
+# Configure Nginx
 RUN mkdir -p /etc/nginx/sites-enabled
+
 COPY module/nginx/nginx.conf /etc/nginx/nginx.conf
-COPY module/nginx/sites-available/pdf-hanaci.conf /etc/nginx/sites-available/pdf-hanaci.conf
-RUN ln -s /etc/nginx/sites-available/pdf-hanaci.conf /etc/nginx/sites-enabled/
 
-# Set up cron job for Laravel scheduler
-COPY module/hanaci/hanaci-pdf/pdf-cron /etc/crontabs/root
-RUN touch /var/log/cron.log && chmod 0644 /var/log/cron.log
+COPY module/nginx/sites-available/pdf-hanaci.conf \
+    /etc/nginx/sites-available/pdf-hanaci.conf
 
-# Configure supervisord
-COPY module/instance/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+RUN ln -s \
+    /etc/nginx/sites-available/pdf-hanaci.conf \
+    /etc/nginx/sites-enabled/pdf-hanaci.conf
+
+# Configure Supervisor
+COPY module/instance/supervisord.conf \
+    /etc/supervisor/conf.d/supervisord.conf
+
+# Configure Cron
+COPY module/hanaci/hanaci-pdf/pdf-cron /tmp/pdf-cron
+RUN crontab /tmp/pdf-cron && \
+    rm /tmp/pdf-cron
 
 # Expose necessary ports
-EXPOSE 81 9000
+EXPOSE 80 9000
 
-# Start Nginx and PHP-FPM with supervisord
+# Start Nginx and PHP-FPM with Supervisor
 CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]

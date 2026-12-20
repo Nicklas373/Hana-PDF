@@ -3,7 +3,7 @@ FROM php:8.5-fpm-trixie
 
 # Configure image maintainer
 LABEL maintainer="Nicklas373 <herlambangdicky5@gmail.com>"
-LABEL version="2.6"
+LABEL version="2.7"
 LABEL description="Docker container for https://gw.hana-ci.com"
 
 # Configure work directory
@@ -16,6 +16,7 @@ ENV TZ="Asia/Jakarta"
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         tzdata \
+        cron \
         curl \
         unzip \
         git \
@@ -67,7 +68,7 @@ RUN cd /tmp && \
 
 # Clone App Services
 RUN git clone \
-    --branch dev/be/master \
+    --branch be/master \
     --single-branch \
     https://github.com/Nicklas373/Hana-PDF \
     hanaci-api
@@ -98,46 +99,59 @@ RUN cp hanaci-api/.env.example hanaci-api/.env && \
     php artisan config:clear --quiet
 
 # Configure Laravel Env
-RUN cd hanaci-api && echo "" >> .env
-RUN cd hanaci-api && sed -i 's/APP_NAME=Laravel/APP_NAME="gw.hana-ci"/' .env
-RUN cd hanaci-api && sed -i "s#APP_URL=http://localhost#APP_URL=http://sit.gw.hana-ci.com#" .env
-RUN cd hanaci-api && sed -i "s/DB_CONNECTION=sqlite/DB_CONNECTION=pgsql/" .env
-RUN cd hanaci-api && sed -i "s/# DB_HOST=127.0.0.1/DB_HOST=hana-db-services/" .env
-RUN cd hanaci-api && sed -i "s/# DB_PORT=3306/DB_PORT=5432/" .env
-RUN cd hanaci-api && sed -i "s/# DB_DATABASE=laravel/DB_DATABASE=postgres/" .env
-RUN cd hanaci-api && sed -i "s/# DB_USERNAME=root/DB_USERNAME=$DB_USERNAME/" .env
-RUN cd hanaci-api && sed -i "s/# DB_PASSWORD=/DB_PASSWORD=$DB_PASSWORD/" .env
-RUN cd hanaci-api && echo "" >> .env
-RUN cd hanaci-api && echo "ASPOSE_CLOUD_CLIENT_ID=xxxx" >> .env
-RUN cd hanaci-api && echo "ASPOSE_CLOUD_TOKEN=xxxx" >> .env
-RUN cd hanaci-api && echo "FTP_USERNAME=xxxx" >> .env
-RUN cd hanaci-api && echo "FTP_USERPASS=xxxx" >> .env
-RUN cd hanaci-api && echo "FTP_SERVER=xxxx" >> .env
-RUN cd hanaci-api && echo "FTP_ROOT=xxxx" >> .env
-RUN cd hanaci-api && echo "ILOVEPDF_PUBLIC_KEY=xxxx" >> .env
-RUN cd hanaci-api && echo "ILOVEPDF_SECRET_KEY=xxxx" >> .env
-RUN cd hanaci-api && echo "PDF_IMG_POOL=image" >> .env
-RUN cd hanaci-api && echo "PDF_BATCH=batch" >> .env
-RUN cd hanaci-api && echo "PDF_UPLOAD=upload" >> .env
-RUN cd hanaci-api && echo "PDF_DOWNLOAD=download" >> .env
-RUN cd hanaci-api && echo "PDF_POOL=pool" >> .env
-RUN cd hanaci-api && echo "TELEGRAM_BOT_ID=xxxx" >> .env
-RUN cd hanaci-api && echo "TELEGRAM_CHAT_ID=xxxx" >> .env
-RUN cd hanaci-api && echo "HANA_UNIQUE_KEY=xxxx" >> .env
-RUN cd hanaci-api && echo "MINIO_ACCESS_KEY=xxxx" >> .env
-RUN cd hanaci-api && echo "MINIO_SECRET_KEY=xxxx" >> .env
-RUN cd hanaci-api && echo "MINIO_REGION=xxxx" >> .env
-RUN cd hanaci-api && echo "MINIO_BUCKET=xxxx" >> .env
-RUN cd hanaci-api && echo "MINIO_ENDPOINT=xxxx" >> .env
-RUN cd hanaci-api && echo "JWT_SECRET=xxxx" >> .env
-RUN cd hanaci-api && echo "JWT_ALGO=HS256" >> .env
+RUN cd hanaci-api && \
+    echo "" >> .env && \
+    sed -i \
+        -e 's/APP_NAME=Laravel/APP_NAME=gw.hana-ci/' \
+        -e 's/APP_ENV=local/APP_ENV=local/' \
+        -e 's/APP_DEBUG=true/APP_DEBUG=true/' \
+        -e 's#APP_URL=http://localhost#APP_URL=https://gw.hana-ci.com#' \
+        -e 's/DB_CONNECTION=sqlite/DB_CONNECTION=pgsql/' \
+        -e 's/DB_HOST=127.0.0.1/DB_HOST=hana-db-services/' \
+        -e 's/DB_PORT=3306/DB_PORT=5432/' \
+        -e 's/DB_DATABASE=hanaci_api_pdf_lv12/DB_DATABASE=hanaci_pdf/' \
+        .env && \
+    sed -i "s/DB_USERNAME=root/DB_USERNAME=xxxx/" .env && \
+    sed -i "s/DB_PASSWORD=/DB_PASSWORD=xxxx/" .env && \
+    printf '%s\n' \
+        "ASPOSE_CLOUD_CLIENT_ID=xxxx" \
+        "ASPOSE_CLOUD_TOKEN=xxxx" \
+        "FTP_USERNAME=xxxx" \
+        "FTP_PASSWORD=xxxx" \
+        "FTP_HOST=xxxx" \
+        "FTP_ROOT=xxxx" \
+        "ILOVEPDF_PUBLIC_KEY=xxxx" \
+        "ILOVEPDF_SECRET_KEY=xxxx" \
+        "PDF_IMG_POOL=image" \
+        "PDF_BATCH=batch" \
+        "PDF_UPLOAD=upload" \
+        "PDF_DOWNLOAD=download" \
+        "PDF_POOL=pool" \
+        "TELEGRAM_BOT_ID=xxxx" \
+        "TELEGRAM_CHAT_ID=xxxx" \
+        "TELEGRAM_REPORT_ID=xxxx" \
+        "HANA_UNIQUE_KEY=xxxx" \
+        "MINIO_ACCESS_KEY=xxxx" \
+        "MINIO_SECRET_KEY=xxxx" \
+        "MINIO_REGION=us-east-1" \
+        "MINIO_BUCKET=hana-pdf-prod" \
+        "MINIO_ENDPOINT=https://minio-api.hana-ci.com" \
+        "JWT_SECRET=FU2FqKig9rBR6bjP3WXclZG5IMrvkuFuwBQJuX3YxcCQ6FcbLgXzGhmBiv9pLZuj" \
+        "JWT_ALGO=HS256" \
+        >> .env
 
 # Configure permission
 RUN cd hanaci-api && \
     chmod -R o+w storage/ && \
     chmod -R o+w vendor/mpdf/mpdf/tmp/
 
-# Configure Nginx Services
+# IlovePDF HACK
+RUN rm \
+    /var/www/html/hanaci-api/vendor/ilovepdf/ilovepdf-php/src/Task.php
+COPY module/hana-pdf/patch/iLovePDF/task.php \
+    /var/www/html/hanaci-api/vendor/ilovepdf/ilovepdf-php/src/Task.php
+
+# Configure nginx instances
 RUN mkdir -p /etc/nginx/sites-enabled
 COPY module/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY module/nginx/sites-available/api-hanaci.conf \
@@ -150,12 +164,13 @@ RUN ln -s \
 COPY module/instance/supervisord.conf \
     /etc/supervisor/conf.d/supervisord.conf
 
-# Set up cron job for Laravel scheduler
-COPY module/hanaci/hanaci-api/api-cron /etc/crontabs/root
-RUN touch /var/log/cron.log && chmod 0644 /var/log/cron.log
+# Configure Cron
+COPY module/hanaci/hanaci-api/api-cron /tmp/api-cron
+RUN crontab /tmp/api-cron && \
+    rm /tmp/api-cron
 
 # Expose necessary ports
 EXPOSE 80 9000
 
-# Start cron, Nginx, and PHP-FPM with supervisord
+# Start Nginx and PHP-FPM with Supervisor
 CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
