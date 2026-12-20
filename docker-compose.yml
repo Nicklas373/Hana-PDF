@@ -1,6 +1,6 @@
 services:
     hana-app-pdf:
-        image: nicklas373/hana-app-pdf-sit:2.2
+        image: nicklas373/hana-app-pdf-sit:2.3
         container_name: "hana-app-pdf"
         cpus: 2.0
         mem_limit: 512M
@@ -18,7 +18,7 @@ services:
         depends_on:
             - hana-api-services
     hana-api-services:
-        image: nicklas373/hana-api-services-sit:2.6
+        image: nicklas373/hana-api-services-sit:2.7
         container_name: "hana-api-services"
         cpus: 2.0
         mem_limit: 512M
@@ -53,7 +53,7 @@ services:
         environment:
             MINIO_ROOT_USER: "eureka"
             MINIO_ROOT_PASSWORD: "MySecurePassword"
-            command: server /data --console-address ":9001"
+        command: server /data --console-address ":9001"
     hana-db-services:
         image: postgres:18.3
         container_name: "hana-db-services"
@@ -73,15 +73,17 @@ services:
             PGDATA: /var/lib/postgresql/data/pgdata
         volumes:
             - "hana-db-services:/var/lib/postgresql/data"
-            - "./module/instance/init-user-db.sh:/docker-entrypoint-initdb.d/init-user-db.sh"
+            - "./module/instance/init-user-db.sh:/docker-entrypoint-initdb.d/init-user-db.sh:ro"
         networks:
             - hana-network
-        depends_on:
-            - hana-instance-services
 networks:
     hana-network:
         driver: bridge
 volumes:
+    hana-app-pdf:
+        driver: local
+    hana-api-services:
+        driver: local
     hana-db-services:
         driver: local
     minio-data:
