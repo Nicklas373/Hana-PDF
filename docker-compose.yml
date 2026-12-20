@@ -1,6 +1,6 @@
 services:
     hana-app-pdf:
-        image: nicklas373/hana-app-pdf-sit:2.1
+        image: nicklas373/hana-app-pdf-sit:2.2
         container_name: "hana-app-pdf"
         cpus: 2.0
         mem_limit: 512M
@@ -18,7 +18,7 @@ services:
         depends_on:
             - hana-api-services
     hana-api-services:
-        image: nicklas373/hana-api-services-sit:2.5
+        image: nicklas373/hana-api-services-sit:2.6
         container_name: "hana-api-services"
         cpus: 2.0
         mem_limit: 512M
@@ -51,9 +51,9 @@ services:
             - minio-data:/data
             - minio-config:/root/.minio
         environment:
-        MINIO_ROOT_USER: "eureka"
-        MINIO_ROOT_PASSWORD: "eureka"
-        command: server /data --console-address ":9001"
+            MINIO_ROOT_USER: "eureka"
+            MINIO_ROOT_PASSWORD: "MySecurePassword"
+            command: server /data --console-address ":9001"
     hana-db-services:
         image: postgres:18.3
         container_name: "hana-db-services"

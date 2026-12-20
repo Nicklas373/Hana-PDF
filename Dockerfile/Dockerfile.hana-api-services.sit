@@ -3,7 +3,7 @@ FROM php:8.5-fpm-trixie
 
 # Configure image maintainer
 LABEL maintainer="Nicklas373 <herlambangdicky5@gmail.com>"
-LABEL version="2.5"
+LABEL version="2.6"
 LABEL description="Docker container for https://gw.hana-ci.com"
 
 # Configure work directory
