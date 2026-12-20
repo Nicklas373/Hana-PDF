@@ -1,6 +1,11 @@
 import { Modal } from "flowbite";
 import { Dropzone } from "dropzone";
 
+import * as pdfjsLib from "pdfjs-dist";
+import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
+
 const $errModal = document.getElementById("errModal");
 const $loadingModal = document.getElementById("loadingModal");
 const $previewModal = document.getElementById("previewModal");
@@ -29,7 +34,7 @@ const options = {
 const adobeClientID = "STATIC_CLIENT_ID";
 const appMajorVer = 3;
 const appMinorVer = 5;
-const appPatchVer = 1;
+const appPatchVer = 3;
 const apiUrl = "STATIC_API";
 const bearerToken = "STATIC_BEARER";
 const errModal = new Modal($errModal, options);
@@ -1350,60 +1355,47 @@ function checkImageExtensions(url) {
     return extension.test(url);
 }
 
-function generatePdfThumbnail(file) {
-    return new Promise((resolve, reject) => {
-        const fileReader = new FileReader();
+async function generatePdfThumbnail(file) {
+    let pdf;
 
-        fileReader.onload = function () {
-            try {
-                const typedArray = new Uint8Array(this.result);
+    try {
+        const data = new Uint8Array(await file.arrayBuffer());
 
-                pdfjsLib
-                    .getDocument(typedArray)
-                    .promise.then(function (pdf) {
-                        return pdf.getPage(1);
-                    })
-                    .then(function (page) {
-                        const canvas = document.createElement("canvas");
-                        const ctx = canvas.getContext("2d");
-                        const viewport = page.getViewport({ scale: 0.5 });
+        const loadingTask = pdfjsLib.getDocument({ data });
+        pdf = await loadingTask.promise;
 
-                        canvas.width = viewport.width;
-                        canvas.height = viewport.height;
+        const page = await pdf.getPage(1);
 
-                        const renderContext = {
-                            canvasContext: ctx,
-                            viewport: viewport,
-                        };
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
 
-                        page.render(renderContext)
-                            .promise.then(function () {
-                                const thumbnail =
-                                    canvas.toDataURL("image/jpeg");
-                                const previewElement = file.previewElement;
-                                const dzImage = previewElement.querySelector(
-                                    ".dz-image-thumbnail",
-                                );
-                                dzImage.src = thumbnail;
-                            })
-                            .catch((error) => {
-                                reject(error);
-                            });
-                    })
-                    .catch((error) => {
-                        reject(error);
-                    });
-            } catch (error) {
-                reject(error);
-            }
-        };
+        const viewport = page.getViewport({ scale: 0.5 });
 
-        fileReader.onerror = function (error) {
-            reject(error);
-        };
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
 
-        fileReader.readAsArrayBuffer(file);
-    });
+        await page.render({
+            canvasContext: ctx,
+            viewport,
+        }).promise;
+
+        const thumbnail = file.previewElement?.querySelector(
+            ".dz-image-thumbnail",
+        );
+
+        if (thumbnail) {
+            thumbnail.src = canvas.toDataURL("image/jpeg", 0.85);
+        }
+    } catch (error) {
+        console.error(
+            `Failed to generate PDF thumbnail for ${file.name}:`,
+            error,
+        );
+    } finally {
+        if (pdf) {
+            await pdf.destroy();
+        }
+    }
 }
 
 function getUploadedFileName() {
