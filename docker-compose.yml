@@ -1,62 +1,120 @@
 services:
+    hana-traefik-services:
+        image: traefik:latest
+        container_name: hana-traefik-services
+        restart: always
+        command:
+            - --log.level=INFO
+            - --accesslog=true
+            - --accesslog.filepath=/traefik.log
+            - --accesslog.bufferingsize=100
+            - --api=true
+            - --api.dashboard=true
+            - --api.insecure=true
+            - --entrypoints.web.address=:80
+            - --providers.docker=true
+            - --providers.docker.exposedbydefault=false
+            - --providers.docker.network=hana-network
+        ports:
+            - "80:80"
+            - "8080:8080"
+        volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+            - ./traefik.log:/traefik.log
+        labels:
+            - "traefik.enable=true"
+            - "traefik.http.routers.hana-traefik-services.rule=Host(`traefik.localhost`)"
+            - "traefik.http.routers.hana-traefik-services.entrypoints=web"
+            - "traefik.http.routers.hana-traefik-services.service=api@internal"
+        networks:
+            - hana-network
     hana-app-pdf:
         image: nicklas373/hana-app-pdf-sit:2.3
-        container_name: "hana-app-pdf"
+        container_name: hana-app-pdf
+        restart: unless-stopped
         cpus: 2.0
         mem_limit: 512M
         mem_reservation: 256M
-        restart: unless-stopped
         working_dir: /var/www/html/hanaci-pdf
         ports:
-            - "81:81"
+            - "8081:80"
         environment:
-            - APP_NAME=pdf.hana-ci.com
+            APP_NAME: pdf.hana-ci.com
         volumes:
             - hana-app-pdf:/var/www/html/hanaci-pdf
+        labels:
+            - "traefik.enable=true"
+            - "traefik.docker.network=hana-network"
+            - "traefik.http.routers.hana-app-pdf.rule=Host(`pdf.localhost`)"
+            - "traefik.http.routers.hana-app-pdf.entrypoints=web"
+            - "traefik.http.services.hana-app-pdf.loadbalancer.server.port=81"
         networks:
             - hana-network
         depends_on:
             - hana-api-services
     hana-api-services:
-        image: nicklas373/hana-api-services-sit:2.7
-        container_name: "hana-api-services"
+        image: nicklas373/hana-api-services-sit:2.8
+        container_name: hana-api-services
+        restart: always
         cpus: 2.0
         mem_limit: 512M
         mem_reservation: 256M
-        restart: always
         working_dir: /var/www/html/hanaci-api
         ports:
-            - "80:80"
+            - "8082:80"
         environment:
-            - APP_NAME=gw.hana-ci.com
+            APP_NAME: gw.hana-ci.com
         volumes:
             - hana-api-services:/var/www/html/hanaci-api
+        labels:
+            - "traefik.enable=true"
+            - "traefik.docker.network=hana-network"
+            - "traefik.http.routers.hana-api-services.rule=Host(`api.localhost`)"
+            - "traefik.http.routers.hana-api-services.entrypoints=web"
+            - "traefik.http.routers.hana-api-services.middlewares=hana-api-cors@docker"
+            - "traefik.http.middlewares.hana-api-cors.headers.accesscontrolallowmethods=GET,POST,OPTIONS"
+            - "traefik.http.middlewares.hana-api-cors.headers.accesscontrolallowheaders=X-Requested-With,Content-Type,Authorization,cache-control,Accept"
+            - "traefik.http.middlewares.hana-api-cors.headers.accesscontrolalloworiginlist=http://pdf.localhost"
+            - "traefik.http.middlewares.hana-api-cors.headers.accesscontrolallowcredentials=true"
+            - "traefik.http.middlewares.hana-api-cors.headers.addvaryheader=true"
+            - "traefik.http.services.hana-api-services.loadbalancer.server.port=80"
         networks:
             - hana-network
         depends_on:
             - hana-db-services
     hana-minio:
         image: pgsty/minio:latest
-        container_name: "hanaci-minio"
+        container_name: hanaci-minio
+        restart: unless-stopped
         cpus: 1.0
         mem_limit: 512M
         mem_reservation: 256M
-        restart: unless-stopped
+        command: server /data --console-address ":9001"
         ports:
             - "9000:9000"
             - "9001:9001"
-        networks:
-            - hana-network
-        volumes:
-            - minio-data:/data
-            - minio-config:/root/.minio
         environment:
             MINIO_ROOT_USER: "eureka"
             MINIO_ROOT_PASSWORD: "MySecurePassword"
-        command: server /data --console-address ":9001"
+        volumes:
+            - minio-data:/data
+            - minio-config:/root/.minio
+        labels:
+            - "traefik.enable=true"
+            - "traefik.docker.network=hana-network"
+            - "traefik.http.routers.hana-minio-api.rule=Host(`minio-api.localhost`)"
+            - "traefik.http.routers.hana-minio-api.entrypoints=web"
+            - "traefik.http.routers.hana-minio-api.service=hana-minio-api"
+            - "traefik.http.services.hana-minio-api.loadbalancer.server.port=9000"
+            - "traefik.http.routers.hana-minio-console.rule=Host(`minio-console.localhost`)"
+            - "traefik.http.routers.hana-minio-console.entrypoints=web"
+            - "traefik.http.routers.hana-minio-console.service=hana-minio-console"
+            - "traefik.http.services.hana-minio-console.loadbalancer.server.port=9001"
+        networks:
+            - hana-network
     hana-db-services:
         image: postgres:18.3
-        container_name: "hana-db-services"
+        container_name: hana-db-services
         restart: unless-stopped
         cpus: 1.0
         mem_limit: 256M
@@ -66,18 +124,19 @@ services:
         env_file:
             - .env
         environment:
-            PGPASSWORD: "postgres"
-            POSTGRES_DB: "postgres"
-            POSTGRES_USER: "master"
-            POSTGRES_PASSWORD: "postgres"
+            PGPASSWORD: postgres
+            POSTGRES_DB: postgres
+            POSTGRES_USER: master
+            POSTGRES_PASSWORD: postgres
             PGDATA: /var/lib/postgresql/data/pgdata
         volumes:
-            - "hana-db-services:/var/lib/postgresql/data"
-            - "./module/instance/init-user-db.sh:/docker-entrypoint-initdb.d/init-user-db.sh:ro"
+            - hana-db-services:/var/lib/postgresql/data
+            - ./module/instance/init-user-db.sh:/docker-entrypoint-initdb.d/init-user-db.sh:ro
         networks:
             - hana-network
 networks:
     hana-network:
+        name: hana-network
         driver: bridge
 volumes:
     hana-app-pdf:
