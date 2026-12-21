@@ -114,7 +114,7 @@ used of Flowbite library to maintain responsive and materialize interface. And p
                 "Statement": [
                     {
                     "Effect": "Allow",
-                    "Action": ["s3:GetObject", "s3:ListBucket", "s3:PutObject"],
+                    "Action": ["s3:GetObject", "s3:ListBucket", "s3:PutObject", "s3:DeleteObject"],
                     "Resource": ["arn:aws:s3:::hana-pdf", "arn:aws:s3:::hana-pdf/*"]
                     }
                 ]
@@ -217,7 +217,7 @@ used of Flowbite library to maintain responsive and materialize interface. And p
                     "Statement": [
                         {
                         "Effect": "Allow",
-                        "Action": ["s3:GetObject", "s3:ListBucket", "s3:PutObject"],
+                        "Action": ["s3:GetObject", "s3:ListBucket", "s3:PutObject", "s3:DeleteObject"],
                         "Resource": ["arn:aws:s3:::hana-pdf", "arn:aws:s3:::hana-pdf/*"]
                         }
                     ]

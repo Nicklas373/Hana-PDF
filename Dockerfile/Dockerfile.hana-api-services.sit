@@ -3,7 +3,7 @@ FROM php:8.5-fpm-trixie
 
 # Configure image maintainer
 LABEL maintainer="Nicklas373 <herlambangdicky5@gmail.com>"
-LABEL version="2.7"
+LABEL version="2.8"
 LABEL description="Docker container for https://gw.hana-ci.com"
 
 # Configure work directory
@@ -144,12 +144,6 @@ RUN cd hanaci-api && \
 RUN cd hanaci-api && \
     chmod -R o+w storage/ && \
     chmod -R o+w vendor/mpdf/mpdf/tmp/
-
-# IlovePDF HACK
-RUN rm \
-    /var/www/html/hanaci-api/vendor/ilovepdf/ilovepdf-php/src/Task.php
-COPY module/hana-pdf/patch/iLovePDF/task.php \
-    /var/www/html/hanaci-api/vendor/ilovepdf/ilovepdf-php/src/Task.php
 
 # Configure nginx instances
 RUN mkdir -p /etc/nginx/sites-enabled
