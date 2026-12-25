@@ -1,5 +1,13 @@
 [
   {
+    "release_date": "December, 25 2026",
+    "version": "3.5.3",
+    "changelog": [
+      "Integrate PDF.js library as worker with VITE",
+      "Updating our internal libraries and instances to latest version"
+    ]
+  },
+  {
     "release_date": "November, 15 2026",
     "version": "3.5.1",
     "changelog": [
