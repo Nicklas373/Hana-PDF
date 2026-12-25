@@ -43,7 +43,7 @@ class versionController extends Controller {
             $appServicesReferrerFE = $request->post('appServicesReferrer');
             $appMajorVersionBE = 3;
             $appMinorVersionBE = 8;
-            $appPatchVersionBE = 5;
+            $appPatchVersionBE = 6;
             $appVersioningBE = null;
             $appVersioningFE = null;
             $appServicesReferrerBE = "BE";
@@ -139,9 +139,9 @@ class versionController extends Controller {
                     ]);
                     NotificationHelper::Instance()->sendVersioningErrNotify(
                         $appVersioningFE,
-                        $versioningFE,
+                        null,
                         $appVersioningBE,
-                        $versioningBE,
+                        null,
                         'FAIL',
                         $Muuid,
                         'Version Check Failed !',
@@ -151,9 +151,9 @@ class versionController extends Controller {
                         400,
                         'Version Check Failed !',
                         $appVersioningBE,
-                        $versioningBE,
+                        null,
                         $appVersioningFE,
-                        $versioningFE,
+                        null,
                         'Failed to parse response from request server !'
                     );
                 }
